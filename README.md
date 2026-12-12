@@ -23,9 +23,28 @@ Conecte o ChatGPT, o Claude, o Cursor, o VS Code ou qualquer cliente MCP e pergu
 | Escolha do Editor | Ofertas escolhidas pela equipe; em parte delas, preço conferido pela equipe na data da última conferência; nas demais, sem preço (o preço aparece na loja) |
 <!-- /gerado:lojas -->
 
-Cada oferta traz preço atual em reais, preço anterior, desconto, nota, vendas, data da verificação (`verified_at`) e a página da oferta no cloo.be (`url`). A resposta não informa a loja nem traz link direto de compra: a página do cloo.be mostra em que loja a oferta está, o histórico de preço e o botão de compra. O `id` de cada oferta é um código próprio do cloo.be, aceito pela ferramenta `fetch`; a foto (`image`) é servida pelo cloo.be.
+Cada oferta traz preço atual em reais, nota, vendas, data da verificação (`verified_at`) e a página da oferta no cloo.be (`url`). A resposta não informa a loja nem traz link direto de compra: a página do cloo.be mostra em que loja a oferta está, o histórico de preço e o botão de compra. O `id` de cada oferta é um código próprio do cloo.be, aceito pela ferramenta `fetch`; a foto (`image`) é servida pelo cloo.be.
 
-Além do desconto anunciado pela loja (`discount`, `original_price`), as buscas e as listas de categoria trazem o preço medido pelo próprio cloo.be: `price_history` (dias acompanhados, preço mais comum do período em `usual_price`, quanto o preço de hoje está abaixo ou acima dele em `vs_usual_pct`, menor preço e se hoje é o menor) e `reason`, o motivo comprovado em uma frase ("Menor preço em 30 dias"). Para dizer se um preço caiu de verdade, use esses dois campos.
+### Dois números de preço que não se misturam
+
+| Campo | Quem mede | O que é |
+|---|---|---|
+| `discount`, `original_price` | a loja | Desconto e preço de referência anunciados pela loja (`discount_source: "loja"`). Com `discount_source: "historico_cloobe"`, o `original_price` já é o preço habitual medido pelo cloo.be |
+| `price_history` | o cloo.be | Preço habitual e a diferença do preço de hoje para ele |
+| `reason` | o cloo.be | O motivo comprovado em uma frase ("Menor preço em 30 dias") |
+
+`price_history` traz:
+
+- `usual_price`: o preço habitual, isto é, o preço praticado na maior parte dos 30 dias anteriores a hoje (mediana dos preços diários; o preço de hoje não entra);
+- `window_days` (30) e `days` (dias com preço nessa janela);
+- `vs_usual_pct`: quanto o preço de hoje está abaixo (negativo) ou acima (positivo) do preço habitual;
+- `lowest_price`, `lowest_price_day`, `tracked_days` e `is_lowest`: o menor preço nos dias acompanhados (até 90);
+- `decision`: `bom` (5% ou mais abaixo do habitual), `espere` (5% ou mais acima) ou `habitual`;
+- `method`: a versão da conta (`mediana-30d-v1`).
+
+Sem `price_history`, o cloo.be ainda não tem histórico suficiente do produto (menos de 7 dias de preço nos 30 dias anteriores). Para dizer se um preço caiu, use `price_history` e `reason`, não `discount`. A ferramenta `fetch` traz a mesma decisão em `decisao`, igual à da página da oferta. Metodologia: https://cloo.be/indice-de-precos/metodologia/
+
+No navegador, https://cloo.be/mcp/ mostra esta documentação em página; o endereço do servidor continua sendo `https://cloo.be/mcp`.
 
 ## Ferramentas
 
