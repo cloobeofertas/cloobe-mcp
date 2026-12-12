@@ -35,14 +35,14 @@ Cada oferta traz preço atual em reais, nota, vendas, data da verificação (`ve
 
 `price_history` traz:
 
-- `usual_price`: o preço habitual, isto é, o preço praticado na maior parte dos 30 dias anteriores a hoje (mediana dos preços diários; o preço de hoje não entra);
+- `usual_price`: o preço habitual, isto é, a mediana dos preços diários dos 30 dias anteriores a hoje: em pelo menos metade desses dias o produto custou esse valor ou menos (o preço de hoje não entra);
 - `window_days` (30) e `days` (dias com preço nessa janela);
 - `vs_usual_pct`: quanto o preço de hoje está abaixo (negativo) ou acima (positivo) do preço habitual;
 - `lowest_price`, `lowest_price_day`, `tracked_days` e `is_lowest`: o menor preço nos dias acompanhados (até 90);
-- `decision`: `bom` (5% ou mais abaixo do habitual), `espere` (5% ou mais acima) ou `habitual`;
-- `method`: a versão da conta (`mediana-30d-v1`).
+- `decision`: `bom` (5% ou mais abaixo do habitual), `espere` (5% ou mais acima, ou preço que oscila: esteve 20% ou mais barato em 3 ou mais dos últimos 14 dias) ou `habitual`;
+- `method`: a versão da conta (`mediana-30d-v2`).
 
-Sem `price_history`, o cloo.be ainda não tem histórico suficiente do produto (menos de 7 dias de preço nos 30 dias anteriores). Para dizer se um preço caiu, use `price_history` e `reason`, não `discount`. A ferramenta `fetch` traz a mesma decisão em `decisao`, igual à da página da oferta. Metodologia: https://cloo.be/indice-de-precos/metodologia/
+Sem `price_history`, o cloo.be não afirma nada sobre o preço: ou ainda não tem histórico suficiente do produto (menos de 7 dias de preço nos 30 dias anteriores), ou o preço de hoje está mais de 75% abaixo do habitual, diferença que costuma vir de mudança no anúncio (troca da opção mais barata) e não é tratada como queda. Para dizer se um preço caiu, use `price_history` e `reason`, não `discount`. A ferramenta `fetch` traz a mesma decisão em `decisao`, igual à da página da oferta. Metodologia: https://cloo.be/indice-de-precos/metodologia/
 
 No navegador, https://cloo.be/mcp/ mostra esta documentação em página; o endereço do servidor continua sendo `https://cloo.be/mcp`.
 
