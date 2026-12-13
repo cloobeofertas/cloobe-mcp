@@ -37,14 +37,14 @@ Consulte `price_status` e `verified_at` antes de citar o valor. Um preço `nao_c
 | `history_status` | Informa o resultado ou por que não há comparação. |
 | `reason` | Motivo da seleção, quando disponível. |
 
-Use `price_history` para citar uma queda medida. O método `mediana-30d-v3` considera a mediana dos menores preços diários com registro nos 30 dias anteriores, sem incluir hoje. Com um número par de observações, usa o menor dos dois preços centrais.
+Use `price_history` para citar uma queda medida. O método `mediana-30d-v4` considera a mediana dos menores preços diários com registro nos 30 dias anteriores, sem incluir hoje. Com um número par de observações, usa o menor dos dois preços centrais.
 
 - `usual_price` é o preço habitual. `days` conta os dias com registro na janela de `window_days` dias.
 - `vs_usual_pct` é negativo abaixo do habitual e positivo acima. A decisão usa centavos antes de arredondar.
 - `lowest_price`, `lowest_price_day`, `tracked_days` e `is_lowest` descrevem o mínimo do período acompanhado.
 - `decision` vale `bom` entre 5% e 75% abaixo do habitual. Vale `espere` com alta de pelo menos 5% ou, sem queda de 5%, quando o produto custou pelo menos 20% menos em três dos últimos 14 dias. Nos demais casos comparáveis vale `habitual`.
 
-Sem `price_history`, evite afirmar queda. Pode faltar confirmação, acesso ao histórico ou o mínimo de sete dias com preço. Anúncios com preço inicial, opções sem identificação contínua e diferenças superiores a 75% abaixo do habitual ficam sem recomendação. Consulte a [metodologia](https://cloo.be/indice-de-precos/metodologia/).
+Sem `price_history`, evite afirmar queda. Pode faltar confirmação, acesso ao histórico ou o mínimo de sete dias com preço. Anúncios com várias opções de preço só têm recomendação quando a faixa entre as opções é estreita (até 2%) ou o preço inicial ficou estável (nesse caso, apenas `habitual`); os demais e as diferenças superiores a 75% abaixo do habitual ficam sem recomendação. Consulte a [metodologia](https://cloo.be/indice-de-precos/metodologia/).
 
 No navegador, https://cloo.be/mcp/ mostra esta documentação em página; o endereço do servidor continua sendo `https://cloo.be/mcp`.
 
