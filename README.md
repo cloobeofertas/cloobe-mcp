@@ -25,24 +25,26 @@ Conecte o ChatGPT, o Claude, o Cursor, o VS Code ou qualquer cliente MCP e pergu
 
 Cada oferta traz preço atual em reais, nota, vendas, data da verificação (`verified_at`) e a página da oferta no cloo.be (`url`). A resposta não informa a loja nem traz link direto de compra: a página do cloo.be mostra em que loja a oferta está, o histórico de preço e o botão de compra. O `id` de cada oferta é um código próprio do cloo.be, aceito pela ferramenta `fetch`; a foto (`image`) é servida pelo cloo.be.
 
-### Dois números de preço que não se misturam
+### Como interpretar o preço
 
-| Campo | Quem mede | O que é |
-|---|---|---|
-| `discount`, `original_price` | a loja | Desconto e preço de referência anunciados pela loja (`discount_source: "loja"`). Com `discount_source: "historico_cloobe"`, o `original_price` já é o preço habitual medido pelo cloo.be |
-| `price_history` | o cloo.be | Preço habitual e a diferença do preço de hoje para ele |
-| `reason` | o cloo.be | O motivo comprovado em uma frase ("Menor preço em 30 dias") |
+Consulte `price_status` e `verified_at` antes de citar o valor. Um preço `nao_confirmado` é o último registro. Um ranking `sem_preco` informa a posição quando disponível. A ferramenta `fetch` recusa ofertas encerradas.
 
-`price_history` traz:
+| Campo | Como interpretar |
+|---|---|
+| `price_from`, `price_max` | O preço inicial pode corresponder a opções diferentes. O máximo aparece quando conhecido. |
+| `discount`, `original_price`, `savings` | Com `discount_source: "loja"`, a referência é a anunciada pela loja. Com `historico_cloobe`, a referência é o preço habitual medido pelo cloo.be. |
+| `advertised_savings`, `historical_savings` | Economia em reais frente à referência da loja e ao preço habitual, respectivamente. |
+| `history_status` | Informa o resultado ou por que não há comparação. |
+| `reason` | Motivo da seleção, quando disponível. |
 
-- `usual_price`: o preço habitual, isto é, a mediana dos preços diários dos 30 dias anteriores a hoje: em pelo menos metade desses dias o produto custou esse valor ou menos (o preço de hoje não entra);
-- `window_days` (30) e `days` (dias com preço nessa janela);
-- `vs_usual_pct`: quanto o preço de hoje está abaixo (negativo) ou acima (positivo) do preço habitual;
-- `lowest_price`, `lowest_price_day`, `tracked_days` e `is_lowest`: o menor preço nos dias acompanhados (até 90);
-- `decision`: `bom` (5% ou mais abaixo do habitual), `espere` (5% ou mais acima, ou preço que oscila: esteve 20% ou mais barato em 3 ou mais dos últimos 14 dias) ou `habitual`;
-- `method`: a versão da conta (`mediana-30d-v2`).
+Use `price_history` para citar uma queda medida. O método `mediana-30d-v3` considera a mediana dos menores preços diários com registro nos 30 dias anteriores, sem incluir hoje. Com um número par de observações, usa o menor dos dois preços centrais.
 
-Sem `price_history`, o cloo.be não afirma nada sobre o preço: ou ainda não tem histórico suficiente do produto (menos de 7 dias de preço nos 30 dias anteriores), ou o preço de hoje está mais de 75% abaixo do habitual, diferença que costuma vir de mudança no anúncio (troca da opção mais barata) e não é tratada como queda. Para dizer se um preço caiu, use `price_history` e `reason`, não `discount`. A ferramenta `fetch` traz a mesma decisão em `decisao`, igual à da página da oferta. Metodologia: https://cloo.be/indice-de-precos/metodologia/
+- `usual_price` é o preço habitual. `days` conta os dias com registro na janela de `window_days` dias.
+- `vs_usual_pct` é negativo abaixo do habitual e positivo acima. A decisão usa centavos antes de arredondar.
+- `lowest_price`, `lowest_price_day`, `tracked_days` e `is_lowest` descrevem o mínimo do período acompanhado.
+- `decision` vale `bom` entre 5% e 75% abaixo do habitual. Vale `espere` com alta de pelo menos 5% ou, sem queda de 5%, quando o produto custou pelo menos 20% menos em três dos últimos 14 dias. Nos demais casos comparáveis vale `habitual`.
+
+Sem `price_history`, evite afirmar queda. Pode faltar confirmação, acesso ao histórico ou o mínimo de sete dias com preço. Anúncios com preço inicial, opções sem identificação contínua e diferenças superiores a 75% abaixo do habitual ficam sem recomendação. Consulte a [metodologia](https://cloo.be/indice-de-precos/metodologia/).
 
 No navegador, https://cloo.be/mcp/ mostra esta documentação em página; o endereço do servidor continua sendo `https://cloo.be/mcp`.
 
